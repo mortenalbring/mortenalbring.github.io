@@ -69,8 +69,8 @@ body {
     --win95-text: #000000;
 
     /* Base typography */
-    --win95-font-size: 11px;       /* chrome (titlebars, menus, taskbar) */
-    --win95-font-size-body: 13px;  /* popup content / prose */
+    --win95-font-size: 12px;       /* chrome (titlebars, menus, taskbar) */
+    --win95-font-size-body: 15px;  /* popup content / prose */
     --win95-line-height-body: 1.5;
     --win95-font-family-mono: "Cascadia Mono", "Consolas", "Fixedsys", "Courier New", monospace;
 

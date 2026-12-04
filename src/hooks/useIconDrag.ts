@@ -3,7 +3,7 @@ import {FolderItem, IconPositions} from '../types';
 
 const GRID_SIZE = 80;
 const ICON_SIZE = 64;
-const TASKBAR_HEIGHT = 28;
+const TASKBAR_HEIGHT = 32;
 
 interface DragState {
     id: string;

@@ -166,10 +166,6 @@
       "position": {
         "x": 10,
         "y": 385
-      },
-      "initialSize": {
-        "width": 400,
-        "height": 200
       }
     },
     {
@@ -196,8 +192,8 @@
       ],
       "status": "",
       "initialSize": {
-        "width": 460,
-        "height": 320
+        "width": 540,
+        "height": 420
       },
       "resizable": false
     }

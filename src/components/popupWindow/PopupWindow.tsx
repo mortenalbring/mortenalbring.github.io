@@ -29,7 +29,7 @@ const PopupWindow = ({
     desktopRef,
     menuItems,
     statusText,
-    initialSize = {width: 400, height: 300},
+    initialSize = {width: 640, height: 480},
     cascadeOffset = 0,
     zIndex = 100,
     resizable = true

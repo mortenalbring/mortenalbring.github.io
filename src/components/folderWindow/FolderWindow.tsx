@@ -73,7 +73,7 @@ const FolderWindow = ({
             onFocus={onFocus}
             desktopRef={desktopRef}
             menuItems={menuItems}
-            initialSize={{width: 450, height: 350}}
+            initialSize={{width: 560, height: 420}}
             zIndex={zIndex}
         >
             <div className="folder-container">
