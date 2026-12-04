@@ -37,7 +37,8 @@
         rgba(0, 0, 0, 0.045) 4px
     );
     pointer-events: none;
-    z-index: 9998;
+    /* Above icons (z 1), below windows (z 100+) so text stays crisp. */
+    z-index: 2;
 }
 
 /* CRT phosphor vignette + subtle flicker */
@@ -47,7 +48,7 @@
     inset: 0;
     background: radial-gradient(ellipse at 50% 50%, transparent 65%, rgba(0, 0, 0, 0.18) 100%);
     pointer-events: none;
-    z-index: 9997;
+    z-index: 2;
     animation: crt-flicker 8s infinite;
 }
 
@@ -78,8 +79,10 @@
     cursor: pointer;
     user-select: none;
     position: absolute;
-    padding: 4px;
-    border: 1px solid transparent;
+    /* Fills one DesktopGrid cell (utils/desktop.ts) minus a little gutter */
+    width: 100px;
+    box-sizing: border-box;
+    padding: 4px 2px;
 }
 
 .icon-wrapper:hover {
@@ -90,8 +93,10 @@
     cursor: grabbing;
 }
 
-.icon-wrapper.selected {
-    border: 1px dotted var(--win95-highlight);
+/* Win95 marks the focused icon with a dotted outline around the label only */
+.icon-wrapper.selected .icon-label {
+    outline: 1px dotted #ffff00;
+    outline-offset: -1px;
 }
 
 .icon-wrapper.selected .icon-label {
@@ -109,7 +114,7 @@
 
 
 .icon-image {
-    font-size: 40px;
+    font-size: var(--win95-icon-size);
     line-height: 1;
     image-rendering: pixelated;
     -webkit-font-smoothing: none;
@@ -137,8 +142,9 @@
        -1px 1px 0 #000,
         1px -1px 0 #000,
        -1px -1px 0 #000;
-    max-width: 84px;
-    word-wrap: break-word;
+    max-width: 100%;
+    line-height: 1.2;
+    overflow-wrap: break-word;
 }
 
 .taskbar {
@@ -147,8 +153,7 @@
     bottom: auto;
     left: auto;
     width: 100%;
-    /* Keep in sync with TASKBAR_HEIGHT in hooks/useIconDrag.ts */
-    height: 32px;
+    height: var(--win95-taskbar-height);
     background: var(--win95-bg, #c0c0c0);
     color: var(--win95-text);
     display: flex;
@@ -178,7 +183,7 @@
     border-right: 2px solid var(--win95-dark-shadow);
     border-bottom: 2px solid var(--win95-dark-shadow);
     box-shadow: var(--win95-shadow-raised);
-    padding: 2px 6px;
+    padding: 2px 8px;
     margin-right: var(--win95-space-2);
     margin-left: var(--win95-space-1);
     cursor: pointer;
@@ -188,7 +193,7 @@
     display: flex;
     align-items: center;
     gap: var(--win95-space-2);
-    height: 26px;
+    height: calc(var(--win95-taskbar-height) - 10px);
     touch-action: manipulation;
 }
 
@@ -201,7 +206,7 @@
 
 .taskbar-divider {
     width: 2px;
-    height: 24px;
+    height: calc(var(--win95-taskbar-height) - 12px);
     margin: 0 var(--win95-space-2);
     border-left: 1px solid var(--win95-shadow);
     border-right: 1px solid var(--win95-highlight);
@@ -211,7 +216,7 @@
     margin-left: auto;
     display: flex;
     align-items: center;
-    height: 24px;
+    height: calc(var(--win95-taskbar-height) - 12px);
     border: 1px solid;
     border-color: var(--win95-border-inset);
     box-shadow: var(--win95-shadow-inset);
@@ -222,10 +227,10 @@
 }
 
 .taskbar-lang-toggle {
-    min-width: 34px;
-    height: 16px;
-    padding: 0 4px;
-    font-size: 10px;
+    min-width: 40px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 12px;
     font-family: var(--win95-font-family);
     font-weight: 700;
     background: var(--win95-button-face);
@@ -276,8 +281,9 @@
     font-size: var(--win95-font-size);
     font-family: var(--win95-font-family);
     cursor: pointer;
-    height: 26px;
-    max-width: 160px;
+    height: calc(var(--win95-taskbar-height) - 10px);
+    flex: 0 1 200px;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -314,7 +320,7 @@
 }
 
 .start-logo {
-    height: 16px;
+    height: 22px;
     width: auto;
     margin-right: var(--win95-space-2);
 }
@@ -393,9 +399,8 @@
         font-size: 12px;
     }
 
-    .icon-label {
-        font-size: 11px;
-        max-width: 64px;
+    .icon-wrapper {
+        width: 88px;
     }
 
     /* Reduce scanline intensity on mobile */
@@ -413,38 +418,25 @@
         display: none;
     }
 
-    .icon-image {
-        font-size: 32px;
-    }
-
-
-    /* Keep taskbar height in sync with TASKBAR_HEIGHT in useIconDrag */
     .taskbar {
-        height: 32px;
-        font-size: 11px;
         padding: 2px;
     }
 
     .taskbar-window-btn {
-        height: 26px;
-        font-size: 11px;
         padding: 2px 6px;
-        max-width: 110px;
+        flex-basis: 120px;
     }
 
     .start-button {
-        height: 26px;
-        font-size: 11px;
         padding: 2px 4px;
     }
 
     .taskbar-tray {
-        height: 24px;
         padding: 0 4px;
     }
 
     .start-logo {
-        height: 14px;
+        height: 18px;
     }
 }
 

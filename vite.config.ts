@@ -15,7 +15,6 @@ const config: UserConfig = {
                     'vendor-syntax': ['react-syntax-highlighter'],
                     'vendor-mathjax': ['better-react-mathjax'],
                     // Split popup components into individual chunks for better lazy loading
-                    'popup-blog': ['./src/popups/blog/BlogComponent.tsx'],
                     'popup-contact': ['./src/popups/contact/ContactComponent.tsx'],
                     'popup-portfolio': ['./src/popups/PortfolioContent.tsx'],
                     'popup-mortsweeper': ['./src/popups/mortsweeper/MortsweeperContent.tsx'],

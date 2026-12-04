@@ -4,13 +4,10 @@ import FolderWindow from '../folderWindow/FolderWindow';
 import DesktopIcon from '../desktopIcon/DesktopIcon';
 import PopupContent from '../PopupContent';
 import Taskbar from '../taskbar/Taskbar';
-import fileSystem from '../../fileSystem.json';
+import {desktopItems, resolvePopupMeta} from '../../fileSystem';
 import {useIconDrag, useWindowManager} from '../../hooks';
-import {buildInitialPositions} from '../../utils';
 import {pickLocalized, useAppLanguage} from '../../i18n/Localized';
 import './Desktop.css';
-
-const {desktopItems, popupConfig} = fileSystem;
 
 const Desktop: FC = () => {
     const desktopRef = useRef<HTMLDivElement>(null);
@@ -37,10 +34,7 @@ const Desktop: FC = () => {
         handleItemOpen
     } = useWindowManager();
 
-    const {iconPositions, handleDragStart} = useIconDrag(
-        desktopRef,
-        buildInitialPositions(desktopItems)
-    );
+    const {iconPositions, handleDragStart} = useIconDrag(desktopRef, desktopItems);
 
     useEffect(() => {
         const welcomeShown = localStorage.getItem('welcomeShown');
@@ -90,26 +84,23 @@ const Desktop: FC = () => {
                     {openPopups.map((popup, index) => {
                         if (popup.minimized) return null;
 
-                        const config = (popupConfig as Record<string, any>)[popup.id] || {
-                            title: popup.id,
-                            icon: '📄',
-                            menu: [],
-                            resizable: true
-                        };
-                        const initialSize = popup.initialSize ?? config.initialSize;
-                        const isResizable = popup.resizable ?? config.resizable ?? true;
+                        const meta = resolvePopupMeta(popup.id);
+                        const initialSize = popup.initialSize ?? meta.initialSize;
+                        const isResizable = popup.resizable ?? meta.resizable ?? true;
                         const cascadeOffset = Math.min(index, 10) * 20;
                         // Resolve localizable strings against the active language.
-                        const resolvedTitle = pickLocalized(config.title, language) ?? popup.id;
-                        const resolvedMenu: string[] = (config.menu ?? [])
-                            .map((m: any) => pickLocalized(m, language) ?? '')
+                        const resolvedTitle = pickLocalized(meta.title, language) ?? popup.id;
+                        const resolvedMenu: string[] = meta.menu
+                            .map(m => pickLocalized(m, language) ?? '')
                             .filter(Boolean);
-                        const resolvedStatus = pickLocalized(config.status, language);
+                        const resolvedStatus = pickLocalized(meta.status, language) || undefined;
                         return (
                             <PopupWindow
                                 key={popup.id}
                                 title={resolvedTitle}
-                                icon={config.icon}
+                                icon={meta.icon}
+                                kind={meta.kind}
+                                isActive={popup.zIndex === topZ}
                                 menuItems={resolvedMenu}
                                 statusText={resolvedStatus}
                                 initialSize={initialSize}
@@ -133,6 +124,7 @@ const Desktop: FC = () => {
                                 key={folder.id}
                                 folder={folder}
                                 zIndex={folder.zIndex}
+                                isActive={folder.zIndex === topZ}
                                 onClose={() => closeFolder(folder.id)}
                                 onMinimize={() => minimizeFolder(folder.id)}
                                 onFocus={() => bringToFront('folder', folder.id)}
@@ -147,7 +139,6 @@ const Desktop: FC = () => {
                     windows={allWindows}
                     topZ={topZ}
                     onWindowClick={handleTaskbarClick}
-                    popupConfig={popupConfig}
                     onShutdown={handleShutdown}
                 />
 

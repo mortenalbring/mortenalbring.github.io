@@ -1,6 +1,6 @@
 import type {MouseEvent, ReactNode, RefObject} from 'react';
 import {useDragResize, useMaximize, useResizeConstraint} from '../../hooks';
-import {Size} from '../../types';
+import {Size, WindowKind} from '../../types';
 import './PopupWindow.css';
 
 interface PopupWindowProps {
@@ -12,11 +12,16 @@ interface PopupWindowProps {
     onFocus: () => void;
     desktopRef: RefObject<HTMLDivElement>;
     menuItems?: string[];
-    statusText?: string;
+    /** One entry per sunken status-bar pane. Omit for no status bar. */
+    statusText?: ReactNode | ReactNode[];
     initialSize?: Size;
     cascadeOffset?: number;
     zIndex?: number;
     resizable?: boolean;
+    /** Visual style of the client area. See PopupWindow.css "Window kinds". */
+    kind?: WindowKind;
+    /** Inactive windows get the grey Win95 titlebar. */
+    isActive?: boolean;
 }
 
 const PopupWindow = ({
@@ -32,7 +37,9 @@ const PopupWindow = ({
     initialSize = {width: 640, height: 480},
     cascadeOffset = 0,
     zIndex = 100,
-    resizable = true
+    resizable = true,
+    kind = 'document',
+    isActive = true
 }: PopupWindowProps) => {
     const initialPosition = {x: 100 + cascadeOffset, y: 50 + cascadeOffset};
 
@@ -69,9 +76,23 @@ const PopupWindow = ({
         onFocus?.();
     };
 
+    // Resizable windows always get a status bar so the size grip sits in its
+    // corner (as in WordPad) instead of on top of the content.
+    const statusSections = statusText === undefined
+        ? (resizable && !isMaximized ? [''] : null)
+        : Array.isArray(statusText) ? statusText : [statusText];
+    const classes = [
+        'popup-window',
+        'win95-text-ui',
+        `kind-${kind}`,
+        isActive ? 'active' : 'inactive',
+        resizable && !isMaximized ? 'resizable' : '',
+        isMaximized ? 'maximized' : ''
+    ].filter(Boolean).join(' ');
+
     return (
         <div
-            className="popup-window win95-text-ui"
+            className={classes}
             style={{
                 top: position.y,
                 left: position.x,
@@ -120,11 +141,13 @@ const PopupWindow = ({
                 </div>
             )}
 
-            <div className="popup-content win95-inset-border">{children}</div>
+            <div className="popup-content">{children}</div>
 
-            {statusText !== undefined && (
-                <div className="popup-statusbar win95-status-strip">
-                    <div className="popup-status-section">{statusText}</div>
+            {statusSections && (
+                <div className="popup-statusbar">
+                    {statusSections.map((section, i) => (
+                        <div key={i} className="popup-status-section">{section}</div>
+                    ))}
                 </div>
             )}
 

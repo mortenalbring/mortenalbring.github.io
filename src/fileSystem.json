@@ -1,124 +1,39 @@
 {
   "desktopItems": [
     {
-      "id": "jellyfin",
-      "name": "Jellyfin",
-      "icon": "\uD83D\uDCC1",
-      "position": {
-        "x": 140,
-        "y": 10
-      },
-      "children": [
-        {
-          "id": "ytdlp",
-          "name": "YTDlp",
-          "icon": "💼",
-          "popup": "ytdlp",
-          "position": {
-            "x": 10,
-            "y": 10
-          }
-        },
-        {
-          "id": "ytdlp-config",
-          "name": "ytdlp-config.txt",
-          "icon": "\uD83D\uDCDD",
-          "popup": "ytdlp-config",
-          "position": {
-            "x": 10,
-            "y": 10
-          }
-        }
-      ]
-    },
-    {
       "id": "portfolio",
       "name": "Portfolio",
       "icon": "💼",
-      "popup": "portfolio",
-      "position": {
-        "x": 10,
-        "y": 10
-      }
+      "popup": "portfolio"
     },
     {
       "id": "blog",
       "name": "Blog",
-      "icon": "📓",
-      "popup": "blog",
-      "position": {
-        "x": 10,
-        "y": 85
-      }
-    },
-    {
-      "id": "contact",
-      "name": "Contact",
-      "icon": "📧",
-      "popup": "contact",
-      "position": {
-        "x": 10,
-        "y": 160
-      }
-    },
-    {
-      "id": "github",
-      "name": "GitHub",
-      "icon": "💻",
-      "link": "https://github.com/mortenalbring",
-      "position": {
-        "x": 10,
-        "y": 235
-      }
-    },
-    {
-      "id": "test",
-      "name": "test",
-      "icon": "\uD83D\uDCC1",
-      "position": {
-        "x": 200,
-        "y": 235
-      },
-      "children": [
-        {
-          "id": "test1",
-          "name": "Test1",
-          "icon": "c",
-          "position": {
-            "x": 10,
-            "y": 235
-          },
-          "children": [
-            {
-              "id": "github",
-              "name": "Test2",
-              "icon": "d",
-              "position": {
-                "x": 10,
-                "y": 235
-              }
-            }
-          ]
-        }
-      ]
+      "icon": "📁",
+      "children": []
     },
     {
       "id": "projects",
-      "name": {"en": "Projects", "no": "Prosjekter"},
-      "icon": "\uD83D\uDCC1",
-      "position": {
-        "x": 10,
-        "y": 310
+      "name": {
+        "en": "Projects",
+        "no": "Prosjekter"
       },
+      "icon": "📁",
       "children": [
         {
           "id": "web-projects",
-          "name": {"en": "Web Projects", "no": "Webprosjekter"},
-          "icon": "\uD83D\uDCC1",
+          "name": {
+            "en": "Web Projects",
+            "no": "Webprosjekter"
+          },
+          "icon": "📁",
           "children": [
             {
               "id": "site-redesign",
-              "name": {"en": "Site Redesign", "no": "Sideredesign"},
+              "name": {
+                "en": "Site Redesign",
+                "no": "Sideredesign"
+              },
               "icon": "📄",
               "popup": "site-redesign"
             }
@@ -127,17 +42,23 @@
         {
           "id": "homeassistant",
           "name": "Home Assistant",
-          "icon": "\uD83D\uDCC1",
+          "icon": "📁",
           "children": [
             {
               "id": "ha-dashboards",
-              "name": {"en": "Dashboards", "no": "Dashbord"},
+              "name": {
+                "en": "Dashboards",
+                "no": "Dashbord"
+              },
               "icon": "📄",
-              "popup": "dashboards"
+              "popup": "ha-dashboards"
             },
             {
               "id": "ha-automations",
-              "name": {"en": "Automations", "no": "Automatiseringer"},
+              "name": {
+                "en": "Automations",
+                "no": "Automatiseringer"
+              },
               "icon": "📄",
               "popup": "automations"
             }
@@ -145,12 +66,18 @@
         },
         {
           "id": "archive",
-          "name": {"en": "Archive", "no": "Arkiv"},
+          "name": {
+            "en": "Archive",
+            "no": "Arkiv"
+          },
           "icon": "📦",
           "children": [
             {
               "id": "computations",
-              "name": {"en": "Computations and Irreversibility", "no": "Beregninger og irreversibilitet"},
+              "name": {
+                "en": "Computations and Irreversibility",
+                "no": "Beregninger og irreversibilitet"
+              },
               "icon": "📄",
               "popup": "computations"
             }
@@ -159,24 +86,66 @@
       ]
     },
     {
+      "id": "contact",
+      "name": "Contact",
+      "icon": "📧",
+      "popup": "contact"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "icon": "💻",
+      "link": "https://github.com/mortenalbring"
+    },
+    {
       "id": "readme",
       "name": "README",
       "icon": "📝",
-      "popup": "readme",
-      "position": {
-        "x": 10,
-        "y": 385
-      }
+      "popup": "readme"
     },
     {
       "id": "mortsweeper",
       "name": "Mortsweeper",
       "icon": "💣",
-      "popup": "mortsweeper",
-      "position": {
-        "x": 10,
-        "y": 460
-      }
+      "popup": "mortsweeper"
+    },
+    {
+      "id": "jellyfin",
+      "name": "Jellyfin",
+      "icon": "📁",
+      "children": [
+        {
+          "id": "ytdlp",
+          "name": "YTDlp",
+          "icon": "💼",
+          "popup": "ytdlp"
+        },
+        {
+          "id": "ytdlp-config",
+          "name": "ytdlp-config.txt",
+          "icon": "📝",
+          "popup": "ytdlp-config"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "name": "test",
+      "icon": "📁",
+      "children": [
+        {
+          "id": "test1",
+          "name": "Test1",
+          "icon": "c",
+          "children": [
+            {
+              "id": "github",
+              "name": "Test2",
+              "icon": "d"
+            }
+          ]
+        }
+      ]
     }
   ],
   "popupConfig": {
@@ -187,15 +156,28 @@
       },
       "icon": "🪟",
       "menu": [
-        {"en": "File", "no": "Fil"},
-        {"en": "Help", "no": "Hjelp"}
+        {
+          "en": "File",
+          "no": "Fil"
+        },
+        {
+          "en": "Help",
+          "no": "Hjelp"
+        }
       ],
       "status": "",
       "initialSize": {
-        "width": 540,
-        "height": 420
+        "width": 600,
+        "height": 500
       },
-      "resizable": false
+      "resizable": false,
+      "kind": "dialog"
+    },
+    "contact": {
+      "kind": "dialog"
+    },
+    "mortsweeper": {
+      "kind": "app"
     }
   }
 }

@@ -26,7 +26,8 @@ const openIcon = async (page: Page, label: string) => {
 };
 
 const resetDesktop = async (page: Page) => {
-    await page.reload();
+    // Open windows are kept in ?open=..., so navigate to a clean URL.
+    await page.goto('/');
     await page.waitForTimeout(500);
 };
 
@@ -56,6 +57,16 @@ test('desktop and content', async ({page}) => {
         await openIcon(page, label);
         await shot(page, `${String(i + 2).padStart(2, '0')}-${label.toLowerCase()}`);
     }
+
+    await resetDesktop(page);
+    await openIcon(page, 'Blog');
+    await openIcon(page, 'Hello, world');
+    await shot(page, '09-blog-post');
+
+    await resetDesktop(page);
+    await openIcon(page, 'Projects');
+    await openIcon(page, 'Archive');
+    await shot(page, '10-projects-archive');
 
     await resetDesktop(page);
     await page.locator('.start-button').first().click();
