@@ -175,7 +175,8 @@
     cursor: pointer;
     user-select: none;
     color: var(--win95-text);
-    flex: 1;
+    flex: 1 0 auto;
+    white-space: nowrap;
 }
 
 .welcome-checkbox input[type="checkbox"] {

@@ -1,6 +1,7 @@
 import {FC, Suspense, lazy} from 'react';
 import {useTranslation} from 'react-i18next';
 import {AppLanguage} from '../i18n/resources';
+import {blogPostRegistry} from './blog/blogPosts';
 
 import 'typeface-ibm-plex-mono';
 
@@ -11,7 +12,6 @@ const SiteRedesignContent = lazy(() => import('./SiteRedesignContent').then(m =>
 const ExperimentsContent = lazy(() => import('./ExperimentsContent').then(m => ({ default: m.ExperimentsContent })));
 const ComputationsIrreversibilityContent = lazy(() => import('./ComputationsIrreversibilityContent').then(m => ({ default: m.ComputationsIrreversibilityContent })));
 const ComputationsIrreversibilityContentNo = lazy(() => import('./ComputationsIrreversibilityContent.no').then(m => ({ default: m.ComputationsIrreversibilityContentNo })));
-const BlogComponent = lazy(() => import('./blog/BlogComponent').then(m => ({ default: m.BlogComponent })));
 const ContactComponent = lazy(() => import('./contact/ContactComponent').then(m => ({ default: m.ContactComponent })));
 const MortsweeperContent = lazy(() => import('./mortsweeper/MortsweeperContent').then(m => ({ default: m.MortsweeperContent })));
 const HomeAssistantDashboards = lazy(() => import('./HomeAssistantDashboards').then(m => ({ default: m.HomeAssistantDashboards })));
@@ -41,7 +41,7 @@ export const popupRegistry: Record<string, PopupComponentsByLanguage> = {
     'portfolio': {en: PortfolioContent},
     'readme': {en: ReadmeContent},
     'contact': {en: ContactComponent},
-    'blog': {en: BlogComponent},
+    ...blogPostRegistry,
     'site-redesign': {en: SiteRedesignContent},
     'ha-dashboards': {en: HomeAssistantDashboards},
     'experiments': {en: ExperimentsContent},

@@ -1,8 +1,8 @@
 import {useCallback, useEffect, useReducer, useRef} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
-import {FileSystem, FolderItem, FolderWindowState, LocalizedString, OpenAction, Size, WindowState, WindowType} from '../types';
+import {FolderItem, FolderWindowState, LocalizedString, OpenAction, Size, WindowState, WindowType} from '../types';
 import {initialState, windowManagerReducer} from './windowManagerReducer';
-import fileSystem from '../fileSystem.json';
+import {isKnownPopup, resolvePopupMeta} from '../fileSystem';
 
 /** A window entry as shown in the taskbar. */
 export interface TaskbarWindow {
@@ -12,6 +12,7 @@ export interface TaskbarWindow {
     minimized: boolean;
     /** Localizable title — resolve via `pickLocalized` in the renderer. */
     title: LocalizedString;
+    icon: string;
 }
 
 export interface WindowManagerControls {
@@ -40,10 +41,8 @@ export function useWindowManager(): WindowManagerControls {
     const navigate = useNavigate();
     const isInitialized = useRef(false);
 
-    const {desktopItems, popupConfig} = fileSystem as unknown as FileSystem;
-
     // Parse popups from URL query params (ids only). Filters out ids unknown to
-    // popupConfig so a hand-crafted ?open=foo URL doesn't add ghost windows.
+    // the filesystem so a hand-crafted ?open=foo URL doesn't add ghost windows.
     const parseOpenParam = useCallback((): string[] => {
         const params = new URLSearchParams(location.search);
         const open = params.get('open');
@@ -51,51 +50,14 @@ export function useWindowManager(): WindowManagerControls {
         return open
             .split(',')
             .map(s => decodeURIComponent(s))
-            .filter(id => Boolean(popupConfig?.[id]));
-    }, [location.search, popupConfig]);
+            .filter(isKnownPopup);
+    }, [location.search]);
 
-    // Helper: find initialSize for a popup id from popupConfig or desktopItems recursively
-    const findInitialSizeForPopup = useCallback((popupId: string): Size | undefined => {
-        const cfg = popupConfig?.[popupId];
-        if (cfg?.initialSize?.width && cfg.initialSize.height) {
-            return cfg.initialSize;
-        }
+    const findInitialSizeForPopup = useCallback(
+        (popupId: string): Size | undefined => resolvePopupMeta(popupId).initialSize, []);
 
-        const stack: FolderItem[] = [...desktopItems];
-        while (stack.length) {
-            const item = stack.shift();
-            if (!item) continue;
-            if (item.popup === popupId && item.initialSize?.width && item.initialSize.height) {
-                return item.initialSize;
-            }
-            if (item.children?.length) {
-                stack.push(...item.children);
-            }
-        }
-
-        return undefined;
-    }, [desktopItems, popupConfig]);
-
-    const findResizableForPopup = useCallback((popupId: string): boolean | undefined => {
-        const cfg = popupConfig?.[popupId];
-        if (typeof cfg?.resizable === 'boolean') {
-            return cfg.resizable;
-        }
-
-        const stack: FolderItem[] = [...desktopItems];
-        while (stack.length) {
-            const item = stack.shift();
-            if (!item) continue;
-            if (item.popup === popupId && typeof item.resizable === 'boolean') {
-                return item.resizable;
-            }
-            if (item.children?.length) {
-                stack.push(...item.children);
-            }
-        }
-
-        return undefined;
-    }, [desktopItems, popupConfig]);
+    const findResizableForPopup = useCallback(
+        (popupId: string): boolean | undefined => resolvePopupMeta(popupId).resizable, []);
 
     // Update URL to reflect open popups (ids only)
     const updateURL = useCallback((popupIds: string[]) => {
@@ -182,19 +144,24 @@ export function useWindowManager(): WindowManagerControls {
     }, [findResizableForPopup]);
 
     const allWindows: TaskbarWindow[] = [
-        ...state.openPopups.map(p => ({
-            type: 'popup' as const,
-            id: p.id,
-            zIndex: p.zIndex,
-            minimized: p.minimized,
-            title: popupConfig[p.id]?.title ?? p.id
-        })),
+        ...state.openPopups.map(p => {
+            const {title, icon} = resolvePopupMeta(p.id);
+            return {
+                type: 'popup' as const,
+                id: p.id,
+                zIndex: p.zIndex,
+                minimized: p.minimized,
+                title,
+                icon
+            };
+        }),
         ...state.openFolders.map(f => ({
             type: 'folder' as const,
             id: f.id,
             zIndex: f.zIndex,
             minimized: f.minimized,
-            title: f.name
+            title: f.name,
+            icon: f.icon || '??'
         }))
     ];
 

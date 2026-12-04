@@ -1,94 +1,12 @@
-/* ─── Room behind the monitor ─────────────────────────────────────────────── */
+/* ─── Full-viewport container ──────────────────────────────────────────────── */
 .monitor {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background: radial-gradient(ellipse at 50% 40%, #1e1e1e 0%, #060606 100%);
+    background: #000;
     height: var(--app-vh, 100vh);
     width: 100vw;
     position: relative;
     user-select: none;
     box-sizing: border-box;
-    /* soft ambient glow from the screen */
-    box-shadow: inset 0 0 120px rgba(0, 200, 100, 0.04);
-}
-
-/* ─── Outer plastic bezel ──────────────────────────────────────────────────── */
-.monitor-bezel {
-    /* Slightly rounded corners like a real CRT */
-    border-radius: 16px 16px 20px 20px;
-    padding: 20px 20px 40px 28px; /* extra bottom for the chin */
-    background:
-        /* top-left highlight stripe */
-        linear-gradient(135deg, #6a6a6a 0%, transparent 40%),
-        /* base plastic colour */
-        linear-gradient(180deg, #4a4a4a 0%, #2e2e2e 55%, #222 100%);
-    box-shadow:
-        /* outer cast shadow on the "desk" */
-        0 32px 80px rgba(0, 0, 0, 0.85),
-        0 8px 24px rgba(0, 0, 0, 0.6),
-        /* top/left raised edge highlight */
-        inset 0 2px 1px rgba(255, 255, 255, 0.18),
-        /* bottom/right deep shadow edge */
-        inset 0 -3px 4px rgba(0, 0, 0, 0.7),
-        inset 3px 0 4px rgba(0, 0, 0, 0.3),
-        inset -3px 0 4px rgba(0, 0, 0, 0.5);
-    position: relative;
-    /* Size: fill the monitor with minimal margins around the edges */
-    width: calc(100vw - 20px);
-    height: calc(var(--app-vh, 100vh) - 20px);
-    max-width: none;
-    max-height: none;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-}
-
-/* manufacturer logo notch on the chin */
-.monitor-bezel::after {
-    content: 'MORTENSOFT™';
-    position: absolute;
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-family: var(--win95-font-family), sans-serif;
-    font-size: 9px;
-    letter-spacing: 2.5px;
-    color: #555;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
-    pointer-events: none;
-    user-select: none;
-    white-space: nowrap;
-}
-
-/* ─── Recessed screen surround (inset "trough") ────────────────────────────── */
-.monitor-screen-surround {
-    border-radius: 6px;
-    padding: 0;
-    background: #111;
-    box-shadow:
-        /* deep inward bevel — makes the surround look like it's pressed in */
-        inset 0 4px 8px rgba(0, 0, 0, 0.9),
-        inset 4px 0 8px rgba(0, 0, 0, 0.7),
-        inset -4px 0 8px rgba(0, 0, 0, 0.7),
-        inset 0 -2px 6px rgba(0, 0, 0, 0.6),
-        /* faint rim light on the inner top edge */
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    position: relative;
-    /* Fill the bezel's content area */
-    flex: 1;
-    display: flex;
-    box-sizing: border-box;
-}
-
-/* ─── CRT screen curvature vignette (over the whole monitor) ───────────────── */
-.monitor::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: none;
-    pointer-events: none;
-    z-index: 10000;
 }
 
 .desktop {
@@ -99,17 +17,8 @@
     position: relative;
     font-family: var(--win95-font-family);
     user-select: none;
-    /* Screen-edge bevel: bright top/left, dark bottom/right — like glass catching light */
-    box-shadow:
-        /* inner bright edge top-left (glass reflection) */
-        inset 2px 2px 0 rgba(255, 255, 255, 0.12),
-        /* inner dark edge bottom-right (depth) */
-        inset -2px -2px 0 rgba(0, 0, 0, 0.5),
-        /* phosphor green ambient glow */
-        inset 0 0 60px rgba(0, 255, 120, 0.04);
     overflow: hidden;
     touch-action: none;
-    border-radius: 2px;
     /* Layout: icons fill the space above the taskbar */
     display: flex;
     flex-direction: column;
@@ -128,7 +37,8 @@
         rgba(0, 0, 0, 0.045) 4px
     );
     pointer-events: none;
-    z-index: 9998;
+    /* Above icons (z 1), below windows (z 100+) so text stays crisp. */
+    z-index: 2;
 }
 
 /* CRT phosphor vignette + subtle flicker */
@@ -138,7 +48,7 @@
     inset: 0;
     background: radial-gradient(ellipse at 50% 50%, transparent 65%, rgba(0, 0, 0, 0.18) 100%);
     pointer-events: none;
-    z-index: 9997;
+    z-index: 2;
     animation: crt-flicker 8s infinite;
 }
 
@@ -169,8 +79,10 @@
     cursor: pointer;
     user-select: none;
     position: absolute;
-    padding: 4px;
-    border: 1px solid transparent;
+    /* Fills one DesktopGrid cell (utils/desktop.ts) minus a little gutter */
+    width: 100px;
+    box-sizing: border-box;
+    padding: 4px 2px;
 }
 
 .icon-wrapper:hover {
@@ -181,8 +93,10 @@
     cursor: grabbing;
 }
 
-.icon-wrapper.selected {
-    border: 1px dotted var(--win95-highlight);
+/* Win95 marks the focused icon with a dotted outline around the label only */
+.icon-wrapper.selected .icon-label {
+    outline: 1px dotted #ffff00;
+    outline-offset: -1px;
 }
 
 .icon-wrapper.selected .icon-label {
@@ -200,7 +114,7 @@
 
 
 .icon-image {
-    font-size: 32px;
+    font-size: var(--win95-icon-size);
     line-height: 1;
     image-rendering: pixelated;
     -webkit-font-smoothing: none;
@@ -228,8 +142,9 @@
        -1px 1px 0 #000,
         1px -1px 0 #000,
        -1px -1px 0 #000;
-    max-width: 70px;
-    word-wrap: break-word;
+    max-width: 100%;
+    line-height: 1.2;
+    overflow-wrap: break-word;
 }
 
 .taskbar {
@@ -238,7 +153,7 @@
     bottom: auto;
     left: auto;
     width: 100%;
-    height: 28px;
+    height: var(--win95-taskbar-height);
     background: var(--win95-bg, #c0c0c0);
     color: var(--win95-text);
     display: flex;
@@ -268,7 +183,7 @@
     border-right: 2px solid var(--win95-dark-shadow);
     border-bottom: 2px solid var(--win95-dark-shadow);
     box-shadow: var(--win95-shadow-raised);
-    padding: 2px 6px;
+    padding: 2px 8px;
     margin-right: var(--win95-space-2);
     margin-left: var(--win95-space-1);
     cursor: pointer;
@@ -278,7 +193,7 @@
     display: flex;
     align-items: center;
     gap: var(--win95-space-2);
-    height: 22px;
+    height: calc(var(--win95-taskbar-height) - 10px);
     touch-action: manipulation;
 }
 
@@ -291,7 +206,7 @@
 
 .taskbar-divider {
     width: 2px;
-    height: 20px;
+    height: calc(var(--win95-taskbar-height) - 12px);
     margin: 0 var(--win95-space-2);
     border-left: 1px solid var(--win95-shadow);
     border-right: 1px solid var(--win95-highlight);
@@ -301,7 +216,7 @@
     margin-left: auto;
     display: flex;
     align-items: center;
-    height: 20px;
+    height: calc(var(--win95-taskbar-height) - 12px);
     border: 1px solid;
     border-color: var(--win95-border-inset);
     box-shadow: var(--win95-shadow-inset);
@@ -312,10 +227,10 @@
 }
 
 .taskbar-lang-toggle {
-    min-width: 34px;
-    height: 16px;
-    padding: 0 4px;
-    font-size: 10px;
+    min-width: 40px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 12px;
     font-family: var(--win95-font-family);
     font-weight: 700;
     background: var(--win95-button-face);
@@ -366,8 +281,9 @@
     font-size: var(--win95-font-size);
     font-family: var(--win95-font-family);
     cursor: pointer;
-    height: 22px;
-    max-width: 160px;
+    height: calc(var(--win95-taskbar-height) - 10px);
+    flex: 0 1 200px;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -404,7 +320,7 @@
 }
 
 .start-logo {
-    height: 16px;
+    height: 22px;
     width: auto;
     margin-right: var(--win95-space-2);
 }
@@ -479,50 +395,12 @@
 
 
 @media (max-width: 600px), (max-height: 600px) {
-    .monitor {
-        background: #000;
-    }
-
-    .monitor::before {
-        display: none;
-    }
-
-    /* Flatten the bezel entirely on small screens */
-    .monitor-bezel {
-        border-radius: 0;
-        padding: 0;
-        background: #000;
-        box-shadow: none;
-        width: 100vw;
-        height: var(--app-vh, 100vh);
-        max-width: none;
-        max-height: none;
-    }
-
-    .monitor-bezel::after {
-        display: none;
-    }
-
-    .monitor-screen-surround {
-        border-radius: 0;
-        padding: 0;
-        background: #000;
-        box-shadow: none;
-        flex: 1;
-        display: flex;
-    }
-
     .desktop {
-        border-width: 0;
-        border-radius: 0;
         font-size: 12px;
-        box-shadow: none;
-        flex: 1;
     }
 
-    .icon-label {
-        font-size: 11px;
-        max-width: 64px;
+    .icon-wrapper {
+        width: 88px;
     }
 
     /* Reduce scanline intensity on mobile */
@@ -540,38 +418,25 @@
         display: none;
     }
 
-    .icon-image {
-        font-size: 28px;
-    }
-
-
-    /* Keep taskbar at 28px to match TASKBAR_HEIGHT constant in useIconDrag */
     .taskbar {
-        height: 28px;
-        font-size: 11px;
         padding: 2px;
     }
 
     .taskbar-window-btn {
-        height: 22px;
-        font-size: 10px;
         padding: 2px 6px;
-        max-width: 110px;
+        flex-basis: 120px;
     }
 
     .start-button {
-        height: 22px;
-        font-size: 10px;
         padding: 2px 4px;
     }
 
     .taskbar-tray {
-        height: 20px;
         padding: 0 4px;
     }
 
     .start-logo {
-        height: 14px;
+        height: 18px;
     }
 }
 

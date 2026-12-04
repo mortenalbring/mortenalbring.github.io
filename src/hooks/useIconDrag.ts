@@ -1,9 +1,6 @@
-import {RefObject, useCallback, useEffect, useState} from 'react';
+import {RefObject, useCallback, useEffect, useRef, useState} from 'react';
 import {FolderItem, IconPositions} from '../types';
-
-const GRID_SIZE = 80;
-const ICON_SIZE = 64;
-const TASKBAR_HEIGHT = 28;
+import {buildInitialPositions, getDesktopGrid, getTaskbarHeight, snapToGrid} from '../utils';
 
 interface DragState {
     id: string;
@@ -21,23 +18,35 @@ All of this is just for dragging the icons around...
  */
 export function useIconDrag(
     desktopRef: RefObject<HTMLDivElement>,
-    initialPositions: IconPositions
+    desktopItems: FolderItem[]
 ): IconDragControls {
-    const [iconPositions, setIconPositions] = useState<IconPositions>(initialPositions);
+    const [iconPositions, setIconPositions] = useState<IconPositions>(
+        () => buildInitialPositions(desktopItems)
+    );
     const [dragging, setDragging] = useState<DragState | null>(null);
+    // Until the user drags an icon, keep the auto-arranged layout on resize.
+    const userArranged = useRef(false);
 
     const constrainIconPosition = useCallback((x: number, y: number, desktopRect: DOMRect) => {
-        x = Math.round(x / GRID_SIZE) * GRID_SIZE;
-        y = Math.round(y / GRID_SIZE) * GRID_SIZE;
-        x = Math.max(0, Math.min(x, desktopRect.width - ICON_SIZE));
-        y = Math.max(0, Math.min(y, desktopRect.height - ICON_SIZE - TASKBAR_HEIGHT));
-        return {x, y};
+        const grid = getDesktopGrid();
+        const snapped = snapToGrid(x, y, grid);
+        const maxX = desktopRect.width - grid.cellW;
+        const maxY = desktopRect.height - getTaskbarHeight() - grid.cellH;
+        return {
+            x: Math.max(grid.margin, Math.min(snapped.x, snapToGrid(maxX, 0, grid).x)),
+            y: Math.max(grid.margin, Math.min(snapped.y, snapToGrid(0, maxY, grid).y)),
+        };
     }, []);
 
     useEffect(() => {
         const handleResize = () => {
             if (!desktopRef.current) return;
             const rect = desktopRef.current.getBoundingClientRect();
+
+            if (!userArranged.current) {
+                setIconPositions(buildInitialPositions(desktopItems, rect.height - getTaskbarHeight()));
+                return;
+            }
 
             setIconPositions(prev => {
                 const constrained = {...prev};
@@ -57,7 +66,7 @@ export function useIconDrag(
 
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
-    }, [desktopRef, constrainIconPosition]);
+    }, [desktopRef, constrainIconPosition, desktopItems]);
 
     useEffect(() => {
         if (!dragging) {
@@ -84,6 +93,7 @@ export function useIconDrag(
             let x = clientX - rect.left - dragging.offsetX;
             let y = clientY - rect.top - dragging.offsetY;
             const constrained = constrainIconPosition(x, y, rect);
+            userArranged.current = true;
             setIconPositions(prev => ({...prev, [dragging.id]: constrained}));
         };
 

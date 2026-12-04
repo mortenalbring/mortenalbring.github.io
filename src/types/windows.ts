@@ -34,3 +34,12 @@ export type OpenAction =
  * Window type identifier for taskbar and focus management.
  */
 export type WindowType = 'popup' | 'folder';
+
+/**
+ * How a popup's client area is presented (maps our content onto Win95 idioms):
+ * - document: read-only Notepad/WordPad-style white page (default)
+ * - dialog:   flat grey dialog box
+ * - app:      custom application surface
+ * - folder:   Explorer window (used internally by FolderWindow)
+ */
+export type WindowKind = 'document' | 'dialog' | 'app' | 'folder';

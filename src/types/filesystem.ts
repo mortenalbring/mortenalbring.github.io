@@ -1,4 +1,5 @@
 import {Size} from './desktop';
+import type {WindowKind} from './windows';
 
 /**
  * A string that may be provided either as a plain value (same in every
@@ -26,20 +27,25 @@ export interface FolderItem {
 }
 
 /**
- * Configuration for a popup window's appearance and behavior.
+ * Optional per-popup overrides for a window's appearance and behavior.
+ * Anything omitted falls back to the desktop/folder item that opens the popup
+ * (its name and icon) and to the defaults for the window `kind`.
  * Title, menu items and status text accept `{ en, no }` maps for translation.
  */
 export interface PopupConfig {
-    icon: string;
-    menu: LocalizedString[];
+    icon?: string;
+    menu?: LocalizedString[];
     status?: LocalizedString;
-    title: LocalizedString;
+    title?: LocalizedString;
     initialSize?: Size;
     resizable?: boolean;
+    /** Open maximized (e.g. long articles). The user can still restore it. */
+    maximized?: boolean;
+    kind?: WindowKind;
 }
 
 /**
- * The complete filesystem structure loaded from fileSystem.json.
+ * The complete filesystem structure (fileSystem.json plus generated folders).
  */
 export interface FileSystem {
     desktopItems: FolderItem[];

@@ -21,6 +21,7 @@
     "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "screenshots": "playwright test",
     "postbuild": "node -e \"require('fs').copyFileSync('dist/index.html','dist/404.html')\""
   },
   "browserslist": {
@@ -36,6 +37,7 @@
     ]
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20.19.0",
     "@types/react": "^18.3.24",
     "@types/react-dom": "^18.3.7",

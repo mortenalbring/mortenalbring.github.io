@@ -15,17 +15,17 @@ interface Window {
     zIndex: number;
     minimized: boolean;
     title: LocalizedString;
+    icon: string;
 }
 
 interface TaskbarProps {
     windows: Window[];
     topZ: number;
     onWindowClick: (type: WindowType, id: string) => void;
-    popupConfig: Record<string, { icon?: string }>;
     onShutdown: () => void;
 }
 
-const Taskbar: FC<TaskbarProps> = ({windows, topZ, onWindowClick, popupConfig, onShutdown}) => {
+const Taskbar: FC<TaskbarProps> = ({windows, topZ, onWindowClick, onShutdown}) => {
     const startMenuRef = useRef<HTMLDivElement>(null);
     const [startMenuOpen, setStartMenuOpen] = useState(false);
     const currentTime = useClock();
@@ -73,7 +73,7 @@ const Taskbar: FC<TaskbarProps> = ({windows, topZ, onWindowClick, popupConfig, o
                         className={`taskbar-window-btn ${win.zIndex === topZ && !win.minimized ? 'active' : ''}`}
                         onClick={() => onWindowClick(win.type, win.id)}
                     >
-                        {win.type === 'folder' ? '📁' : (popupConfig[win.id]?.icon || '📄')}
+                        <span className="taskbar-btn-icon">{win.icon}</span>
                         <span className="taskbar-btn-text">{pickLocalized(win.title, language) ?? win.id}</span>
                     </button>
                 ))}
