@@ -149,6 +149,12 @@
     99%            { opacity: 0.99; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .desktop::after {
+        animation: none;
+    }
+}
+
 /* Icon area: fills available space so taskbar can sit at the bottom naturally */
 .desktop-icons-area {
     flex: 1;
@@ -215,7 +221,13 @@
     padding: 1px var(--win95-space-1);
     pointer-events: none;
 
-    text-shadow: 1px 1px 1px #000000;
+    /* Stronger 1px black shadow on all sides keeps the label legible against
+       any desktop wallpaper while preserving the pixel feel. */
+    text-shadow:
+        1px 1px 0 #000,
+       -1px 1px 0 #000,
+        1px -1px 0 #000,
+       -1px -1px 0 #000;
     max-width: 70px;
     word-wrap: break-word;
 }
@@ -365,10 +377,23 @@
     touch-action: manipulation;
 }
 
+@media (hover: hover) {
+    .taskbar-window-btn:not(.active):hover {
+        background: var(--win95-button-hover);
+    }
+}
+
 .taskbar-window-btn.active {
     border-color: var(--win95-border-inset);
     box-shadow: var(--win95-shadow-inset);
-    background: #c8c8c8;
+    background:
+        repeating-linear-gradient(
+            45deg,
+            #d4d0c8 0,
+            #d4d0c8 1px,
+            #b5b5b5 1px,
+            #b5b5b5 2px
+        );
 }
 
 .taskbar-btn-text {
@@ -393,15 +418,62 @@
     height: 100%;
     background: #000;
     z-index: 99999;
-    animation: shutdownFade 2s ease-in forwards;
+    /* Black backing layer fades in slightly behind the collapsing desktop. */
+    animation: shutdownFade 1.2s ease-in 0.3s forwards;
+    opacity: 0;
+    pointer-events: none;
 }
 
 @keyframes shutdownFade {
+    to { opacity: 1; }
+}
+
+/* The classic CRT power-off effect: squash to a horizontal line, then to a
+ * white dot, then fade out. The .desktop element itself is animated, so all
+ * windows/icons collapse with it. */
+.desktop.crt-off {
+    pointer-events: none;
+    animation: crt-power-off 0.9s cubic-bezier(0.55, 0, 0.55, 1) forwards;
+    transform-origin: 50% 50%;
+    will-change: transform, filter;
+    overflow: visible;
+}
+
+.desktop.crt-off::before,
+.desktop.crt-off::after {
+    /* Hide scanlines/vignette during the collapse so the whole "screen"
+     * including overlays squashes uniformly. */
+    display: none;
+}
+
+@keyframes crt-power-off {
     0% {
-        opacity: 0;
+        transform: scale(1, 1);
+        filter: brightness(1);
+        background-color: var(--win95-desktop, #008080);
+    }
+    35% {
+        /* Brighten as the electron beam loses control */
+        transform: scale(1, 1.02);
+        filter: brightness(1.4) saturate(1.2);
+    }
+    55% {
+        /* Squash vertically into a thin glowing horizontal line. */
+        transform: scale(1.02, 0.004);
+        filter: brightness(2.2) saturate(0);
+        background-color: #ffffff;
+    }
+    75% {
+        /* The horizontal line collapses sideways into a single dot. */
+        transform: scale(0.005, 0.004);
+        filter: brightness(2.5) saturate(0);
+        background-color: #ffffff;
     }
     100% {
-        opacity: 1;
+        /* Dot fades to black. */
+        transform: scale(0, 0);
+        filter: brightness(0);
+        background-color: #000;
     }
 }
 
@@ -448,6 +520,11 @@
         flex: 1;
     }
 
+    .icon-label {
+        font-size: 11px;
+        max-width: 64px;
+    }
+
     /* Reduce scanline intensity on mobile */
     .desktop::before {
         background: repeating-linear-gradient(
@@ -467,10 +544,6 @@
         font-size: 28px;
     }
 
-    .icon-label {
-        font-size: 10px;
-        max-width: 60px;
-    }
 
     /* Keep taskbar at 28px to match TASKBAR_HEIGHT constant in useIconDrag */
     .taskbar {
