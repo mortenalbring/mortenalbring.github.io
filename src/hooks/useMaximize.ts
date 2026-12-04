@@ -11,9 +11,12 @@ export function useMaximize(
     position: Position,
     size: Size,
     setPosition: (pos: Position) => void,
-    setSize: (size: Size) => void
+    setSize: (size: Size) => void,
+    startMaximized = false
 ) {
-    const [isMaximized, setIsMaximized] = useState(false);
+    // Maximized layout is pure CSS (.popup-window.maximized); restoring with no
+    // saved state simply falls back to the window's initial position/size.
+    const [isMaximized, setIsMaximized] = useState(startMaximized);
     const [prevState, setPrevState] = useState<SavedWindowState | null>(null);
 
     const toggleMaximize = () => {

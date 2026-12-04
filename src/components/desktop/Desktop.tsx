@@ -105,6 +105,7 @@ const Desktop: FC = () => {
                                 statusText={resolvedStatus}
                                 initialSize={initialSize}
                                 resizable={isResizable}
+                                startMaximized={meta.maximized}
                                 cascadeOffset={cascadeOffset}
                                 zIndex={popup.zIndex}
                                 onClose={() => closePopup(popup.id)}

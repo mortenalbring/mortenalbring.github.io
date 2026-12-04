@@ -18,6 +18,8 @@ interface PopupWindowProps {
     cascadeOffset?: number;
     zIndex?: number;
     resizable?: boolean;
+    /** Open maximized. Ignored for non-resizable windows. */
+    startMaximized?: boolean;
     /** Visual style of the client area. See PopupWindow.css "Window kinds". */
     kind?: WindowKind;
     /** Inactive windows get the grey Win95 titlebar. */
@@ -38,6 +40,7 @@ const PopupWindow = ({
     cascadeOffset = 0,
     zIndex = 100,
     resizable = true,
+    startMaximized = false,
     kind = 'document',
     isActive = true
 }: PopupWindowProps) => {
@@ -57,7 +60,8 @@ const PopupWindow = ({
         position,
         size,
         setPosition,
-        setSize
+        setSize,
+        startMaximized && resizable
     );
 
     useResizeConstraint(desktopRef, size, setPosition, setSize);

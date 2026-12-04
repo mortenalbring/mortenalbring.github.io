@@ -39,6 +39,8 @@ export interface PopupConfig {
     title?: LocalizedString;
     initialSize?: Size;
     resizable?: boolean;
+    /** Open maximized (e.g. long articles). The user can still restore it. */
+    maximized?: boolean;
     kind?: WindowKind;
 }
 

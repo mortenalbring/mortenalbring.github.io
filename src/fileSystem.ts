@@ -67,6 +67,7 @@ export interface ResolvedPopupMeta {
     status?: LocalizedString;
     initialSize?: Size;
     resizable?: boolean;
+    maximized: boolean;
 }
 
 /**
@@ -85,5 +86,6 @@ export function resolvePopupMeta(popupId: string): ResolvedPopupMeta {
         status: cfg.status,
         initialSize: cfg.initialSize ?? item?.initialSize,
         resizable: cfg.resizable ?? item?.resizable,
+        maximized: cfg.maximized ?? false,
     };
 }

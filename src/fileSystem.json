@@ -178,6 +178,9 @@
     },
     "mortsweeper": {
       "kind": "app"
+    },
+    "ytdlp": {
+      "maximized": true
     }
   }
 }
