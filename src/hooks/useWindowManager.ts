@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useReducer, useRef} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
-import {FileSystem, FolderItem, FolderWindowState, OpenAction, Size, WindowState, WindowType} from '../types';
+import {FileSystem, FolderItem, FolderWindowState, LocalizedString, OpenAction, Size, WindowState, WindowType} from '../types';
 import {initialState, windowManagerReducer} from './windowManagerReducer';
 import fileSystem from '../fileSystem.json';
 
@@ -10,7 +10,8 @@ export interface TaskbarWindow {
     id: string;
     zIndex: number;
     minimized: boolean;
-    title: string;
+    /** Localizable title — resolve via `pickLocalized` in the renderer. */
+    title: LocalizedString;
 }
 
 export interface WindowManagerControls {
@@ -41,12 +42,17 @@ export function useWindowManager(): WindowManagerControls {
 
     const {desktopItems, popupConfig} = fileSystem as unknown as FileSystem;
 
-    // Parse popups from URL query params (ids only)
+    // Parse popups from URL query params (ids only). Filters out ids unknown to
+    // popupConfig so a hand-crafted ?open=foo URL doesn't add ghost windows.
     const parseOpenParam = useCallback((): string[] => {
         const params = new URLSearchParams(location.search);
         const open = params.get('open');
-        return open ? open.split(',').map(s => decodeURIComponent(s)) : [];
-    }, [location.search]);
+        if (!open) return [];
+        return open
+            .split(',')
+            .map(s => decodeURIComponent(s))
+            .filter(id => Boolean(popupConfig?.[id]));
+    }, [location.search, popupConfig]);
 
     // Helper: find initialSize for a popup id from popupConfig or desktopItems recursively
     const findInitialSizeForPopup = useCallback((popupId: string): Size | undefined => {

@@ -7,6 +7,7 @@ import Taskbar from '../taskbar/Taskbar';
 import fileSystem from '../../fileSystem.json';
 import {useIconDrag, useWindowManager} from '../../hooks';
 import {buildInitialPositions} from '../../utils';
+import {pickLocalized, useAppLanguage} from '../../i18n/Localized';
 import './Desktop.css';
 
 const {desktopItems, popupConfig} = fileSystem;
@@ -15,6 +16,7 @@ const Desktop: FC = () => {
     const desktopRef = useRef<HTMLDivElement>(null);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [isShuttingDown, setIsShuttingDown] = useState(false);
+    const language = useAppLanguage();
 
     const handleShutdown = () => {
         setIsShuttingDown(true);
@@ -45,10 +47,16 @@ const Desktop: FC = () => {
         if (!welcomeShown) {
             const timer = setTimeout(() => {
                 openPopup('welcome');
+                // Persist immediately so the welcome popup only shows once,
+                // regardless of how the user dismisses it (× button, Esc, etc.).
+                // The "Show on startup" checkbox in WelcomeContent can clear this
+                // flag if the user wants it back.
+                localStorage.setItem('welcomeShown', 'true');
             }, 500);
             return () => clearTimeout(timer);
         }
     }, [openPopup]);
+
 
     const clearSelection = () => setSelectedId(null);
 
@@ -57,7 +65,11 @@ const Desktop: FC = () => {
             {isShuttingDown && <div className="shutdown-overlay"/>}
             <div className="monitor-bezel">
                 <div className="monitor-screen-surround">
-                    <div className="desktop" ref={desktopRef} onClick={clearSelection}>
+                    <div
+                        className={`desktop ${isShuttingDown ? 'crt-off' : ''}`}
+                        ref={desktopRef}
+                        onClick={clearSelection}
+                    >
 
                         <div className="desktop-icons-area">
                             {desktopItems.map(item => (
@@ -67,8 +79,8 @@ const Desktop: FC = () => {
                                     selected={selectedId === item.id}
                                     style={{
                                         position: 'absolute',
-                                        left: iconPositions[item.id]?.x || 10,
-                                        top: iconPositions[item.id]?.y || 10,
+                                        left: iconPositions[item.id]?.x ?? 10,
+                                        top: iconPositions[item.id]?.y ?? 10,
                                         zIndex: 1
                                     }}
                                     onSelect={setSelectedId}
@@ -88,14 +100,20 @@ const Desktop: FC = () => {
                                 };
                                 const initialSize = popup.initialSize ?? config.initialSize;
                                 const isResizable = popup.resizable ?? config.resizable ?? true;
-                                const cascadeOffset = index * 20;
+                                const cascadeOffset = Math.min(index, 10) * 20;
+                                // Resolve localizable strings against the active language.
+                                const resolvedTitle = pickLocalized(config.title, language) ?? popup.id;
+                                const resolvedMenu: string[] = (config.menu ?? [])
+                                    .map((m: any) => pickLocalized(m, language) ?? '')
+                                    .filter(Boolean);
+                                const resolvedStatus = pickLocalized(config.status, language);
                                 return (
                                     <PopupWindow
                                         key={popup.id}
-                                        title={config.title}
+                                        title={resolvedTitle}
                                         icon={config.icon}
-                                        menuItems={config.menu}
-                                        statusText={config.status}
+                                        menuItems={resolvedMenu}
+                                        statusText={resolvedStatus}
                                         initialSize={initialSize}
                                         resizable={isResizable}
                                         cascadeOffset={cascadeOffset}
