@@ -1,0 +1,1 @@
+import{j as n}from"./popup-portfolio-DLKq5LJF.js";import"./vendor-react-BXqH-h25.js";function r(){return n.jsxs("div",{className:"popup-content-inner",children:[n.jsx("h3",{children:"Experiments"}),n.jsx("p",{children:"Project details coming soon..."})]})}export{r as ExperimentsContent};

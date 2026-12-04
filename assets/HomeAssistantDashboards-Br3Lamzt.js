@@ -1,0 +1,1 @@
+import{j as s}from"./popup-portfolio-DLKq5LJF.js";import"./vendor-react-BXqH-h25.js";function t(){return s.jsxs("div",{className:"popup-content-inner",children:[s.jsx("h3",{children:"Home Assistant Dashboards"}),s.jsx("p",{children:"..."})]})}export{t as HomeAssistantDashboards};

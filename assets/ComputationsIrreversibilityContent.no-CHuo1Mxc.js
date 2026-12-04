@@ -1,0 +1,1 @@
+import{j as t}from"./popup-portfolio-DLKq5LJF.js";import{L as r}from"./LocalizedPopupFrame-DIZsHE-9.js";import{u as e}from"./vendor-react-BXqH-h25.js";function s(){const{t:o}=e();return t.jsx(r,{title:o("computations.norwegianPlaceholderTitle"),children:t.jsx("p",{children:o("computations.norwegianPlaceholderBody")})})}export{s as ComputationsIrreversibilityContentNo};
