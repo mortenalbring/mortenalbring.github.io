@@ -1,20 +1,20 @@
 .start-menu {
     position: absolute;
-    bottom: 28px;
+    /* Sits just above the taskbar's top edge */
+    bottom: calc(100% + 6px);
     left: 0;
     display: flex;
     background: var(--win95-bg);
-    border: 2px solid;
-    border-color: var(--win95-border-raised);
-    box-shadow: var(--win95-shadow-menu);
-    min-width: 200px;
+    padding: 3px;
+    box-shadow: var(--win95-bevel-window);
+    min-width: 240px;
     z-index: 10000;
 }
 
+/* Win95 banner: grey strip, bold "Windows" in silver, "95" in white. */
 .start-menu-sidebar {
-    width: 24px;
-    background: var(--win95-titlebar-active);
-    background: linear-gradient(to bottom, #1084d0 0%, #000080 100%);
+    width: 30px;
+    background: var(--win95-shadow);
     display: flex;
     align-items: flex-end;
     padding-bottom: 4px;
@@ -23,12 +23,15 @@
 .sidebar-text {
     color: var(--win95-bg);
     font-weight: bold;
-    font-size: 16px;
+    font-size: 22px;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
-    letter-spacing: 1px;
-    text-shadow: 1px 1px 0 #000;
-    padding: 4px 2px;
+    padding: 4px 1px;
+}
+
+.sidebar-version {
+    color: var(--win95-highlight);
+    font-weight: normal;
 }
 
 .start-menu-items {
@@ -41,12 +44,12 @@
 .start-menu-item {
     display: flex;
     align-items: center;
-    padding: 6px 24px 6px 4px;
+    padding: 8px 28px 8px 6px;
     background: transparent;
     border: none;
     cursor: pointer;
     font-family: inherit;
-    font-size: 12px;
+    font-size: var(--win95-font-size);
     text-align: left;
     width: 100%;
     color: var(--win95-text);
@@ -58,9 +61,9 @@
 }
 
 .start-menu-icon {
-    width: 24px;
+    width: 32px;
     margin-right: var(--win95-space-3);
-    font-size: 18px;
+    font-size: 26px;
     text-align: center;
     flex-shrink: 0;
 }
@@ -88,18 +91,16 @@
 
 @media (max-width: 600px) {
     .start-menu {
-        min-width: 160px;
-        bottom: 28px;
+        min-width: 200px;
     }
 
     .start-menu-item {
-        padding: 8px 8px;
-        font-size: 13px;
+        padding: 8px;
     }
 
     .start-menu-icon {
-        font-size: 18px;
-        width: 24px;
+        font-size: 22px;
+        width: 28px;
     }
 }
 

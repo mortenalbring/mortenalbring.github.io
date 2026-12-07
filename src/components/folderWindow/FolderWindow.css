@@ -1,89 +1,100 @@
-.folder-container {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    background: var(--win95-bg, #c0c0c0);
-    margin: -8px;
-}
+/* Win95 Explorer window: grey toolbar, white sunken pane of large icons. */
 
 .folder-toolbar {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px;
-    background: var(--win95-bg, #c0c0c0);
-    border-bottom: 1px solid var(--win95-shadow);
-    box-shadow: 0 1px 0 var(--win95-highlight);
-}
-
-.folder-toolbar-btn {
-    width: 24px;
-    height: 22px;
-    background: var(--win95-button-face, #c0c0c0);
-    border: 1px solid;
-    border-color: var(--win95-border-raised);
-    font-size: 12px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.folder-toolbar-btn:active:not(:disabled) {
-    padding: 1px 0 0 1px;
-    border-color: var(--win95-border-inset);
-}
-
-.folder-toolbar-btn:disabled {
-    color: var(--win95-shadow);
-    cursor: default;
+    gap: 6px;
+    padding: 4px 2px 6px;
 }
 
 .folder-address {
-    flex: 1;
     display: flex;
     align-items: center;
-    background: var(--win95-highlight);
-    padding: 2px 4px;
-    font-size: var(--win95-font-size);
-    margin-left: 8px;
+    gap: 6px;
+    flex: 0 1 260px;
+    min-width: 0;
+    height: calc(var(--win95-titlebar-height) - 2px);
+    padding: 0 4px;
+    background: #fff;
+    box-shadow: var(--win95-bevel-field);
 }
 
-.address-icon {
-    margin-right: 4px;
-    font-size: 14px;
+.folder-address-icon {
+    font-size: 1.1em;
+    line-height: 1;
 }
 
-.address-path {
+.folder-address select {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
     color: #000;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.folder-address select:focus {
+    outline: none;
+}
+
+/* Up One Level button: grey bevel with the classic folder-and-arrow drawn in CSS. */
+.folder-toolbar-btn {
+    width: calc(var(--win95-titlebar-height) - 2px);
+    height: calc(var(--win95-titlebar-height) - 2px);
+    padding: 0;
+    border: 0;
+    background: var(--win95-bg);
+    box-shadow: var(--win95-bevel-raised);
+    cursor: pointer;
+    position: relative;
+}
+
+.folder-toolbar-btn:active:not(:disabled) {
+    box-shadow: var(--win95-bevel-pressed);
+}
+
+.folder-up-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: center / 16px 16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M1 5h5l1 1h7v8H1z' fill='%23ffff00' stroke='%23000'/%3E%3Cpath d='M9 1l3 3h-2v4H8V4H6z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+.folder-up-btn:disabled {
+    cursor: default;
+}
+
+.folder-up-btn:disabled::after {
+    opacity: 0.35;
+    filter: grayscale(1);
 }
 
 .folder-contents {
     flex: 1;
-    background: var(--win95-highlight);
-    margin: 4px;
-    padding: 8px;
+    min-height: 0;
     overflow: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 8px;
+    background: #fff;
+    box-shadow: var(--win95-bevel-field);
+    padding: 10px 6px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 112px);
+    grid-auto-rows: max-content;
+    align-content: start;
+    row-gap: 10px;
 }
 
 .folder-contents .icon-wrapper {
     position: relative;
-    width: 80px;
+    width: 112px;
     padding: 4px;
 }
 
 .folder-contents .icon-label {
-    color: #000000;
+    color: #000;
     text-shadow: none;
-    font-size: 12px;
-    max-width: 80px;
+    max-width: 104px;
 }
 
 .folder-contents .icon-wrapper.selected .icon-label {
@@ -92,12 +103,7 @@
 }
 
 .folder-empty {
+    grid-column: 1 / -1;
     color: var(--win95-shadow);
-    font-size: var(--win95-font-size);
     padding: 20px;
-}
-
-.folder-status {
-    padding: 2px 6px;
-    background: var(--win95-bg, #c0c0c0);
 }

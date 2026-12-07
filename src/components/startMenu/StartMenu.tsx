@@ -40,7 +40,7 @@ const StartMenu: FC<StartMenuProps> = ({onClose, onShutdown}) => {
     return (
         <div className="start-menu">
             <div className="start-menu-sidebar">
-                <span className="sidebar-text">Mortensoft 95</span>
+                <span className="sidebar-text">Mortensoft{' '}<span className="sidebar-version">95</span></span>
             </div>
             <div className="start-menu-items">
                 {menuItems.map((item) => {

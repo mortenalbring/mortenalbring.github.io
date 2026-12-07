@@ -14,8 +14,14 @@ interface FolderWindowProps {
     onOpenPopup: (id: string, initialSize?: Size, resizable?: boolean) => void;
     desktopRef: React.RefObject<HTMLDivElement>;
     zIndex: number;
+    isActive?: boolean;
 }
 
+/**
+ * Explorer-style folder window. Unlike real Win95 (which opened a new window
+ * per folder), sub-folders open in place; the address dropdown and Up button
+ * walk back up the path.
+ */
 const FolderWindow = ({
     folder,
     onClose,
@@ -23,39 +29,32 @@ const FolderWindow = ({
     onFocus,
     onOpenPopup,
     desktopRef,
-    zIndex
+    zIndex,
+    isActive = true
 }: FolderWindowProps) => {
     const {t} = useTranslation();
     const language = useAppLanguage();
-    const [history, setHistory] = React.useState<FolderItem[]>([folder]);
+    const [path, setPath] = React.useState<FolderItem[]>([folder]);
     const [selectedId, setSelectedId] = React.useState<string | null>(null);
 
-    const currentFolder = history[history.length - 1];
-    const canGoBack = history.length > 1;
+    const currentFolder = path[path.length - 1];
+    const canGoUp = path.length > 1;
+    const nameOf = (f: FolderItem) => pickLocalized(f.name, language) ?? f.id;
 
-    const navigateTo = (newFolder: FolderItem) => {
-        setHistory([...history, newFolder]);
+    const goToDepth = (depth: number) => {
+        setPath(path.slice(0, depth + 1));
         setSelectedId(null);
-    };
-
-    const goBack = () => {
-        if (canGoBack) {
-            setHistory(history.slice(0, -1));
-            setSelectedId(null);
-        }
     };
 
     const handleItemOpen = (action: OpenAction) => {
         if (action.type === 'folder') {
-            navigateTo(action.item);
-        } else if (action.type === 'popup') {
+            setPath([...path, action.item]);
+            setSelectedId(null);
+        } else {
             onOpenPopup(action.id, action.initialSize, action.resizable);
         }
     };
 
-    const clearSelection = () => setSelectedId(null);
-    const breadcrumbs = history.map((f) => pickLocalized(f.name, language) ?? f.id);
-    const folderTitle = pickLocalized(currentFolder.name, language) ?? currentFolder.id;
     const childCount = currentFolder.children?.length ?? 0;
     const menuItems = [
         t('folderWindow.menu.file'),
@@ -63,59 +62,64 @@ const FolderWindow = ({
         t('folderWindow.menu.view'),
         t('folderWindow.menu.help')
     ];
+    const status = selectedId
+        ? t('folderWindow.selected', {count: 1})
+        : t('folderWindow.objects', {count: childCount});
 
     return (
         <PopupWindow
-            title={folderTitle}
-            icon="📁"
+            title={nameOf(currentFolder)}
+            icon={currentFolder.icon || '📁'}
+            kind="folder"
+            isActive={isActive}
             onClose={onClose}
             onMinimize={onMinimize}
             onFocus={onFocus}
             desktopRef={desktopRef}
             menuItems={menuItems}
-            initialSize={{width: 450, height: 350}}
+            statusText={[status, '']}
+            initialSize={{width: 640, height: 460}}
             zIndex={zIndex}
         >
-            <div className="folder-container">
-                <div className="folder-toolbar">
-                    <button
-                        className="folder-toolbar-btn"
-                        onClick={goBack}
-                        disabled={!canGoBack}
-                        title={t('folderWindow.back')}
-                    >←</button>
-                    <button
-                        className="folder-toolbar-btn"
-                        onClick={goBack}
-                        disabled={!canGoBack}
-                        title={t('folderWindow.up')}
-                    >↑</button>
-                    <div className="folder-address win95-inset-border-thin">
-                        <span className="address-icon">📁</span>
-                        <span className="address-path">M:\{breadcrumbs.join('\\')}</span>
-                    </div>
-                </div>
+            <div className="folder-toolbar">
+                <label className="folder-address">
+                    <span className="folder-address-icon" aria-hidden>{currentFolder.icon || '📁'}</span>
+                    <select
+                        aria-label={t('folderWindow.address')}
+                        value={path.length - 1}
+                        onChange={e => goToDepth(Number(e.target.value))}
+                    >
+                        {path.map((f, depth) => (
+                            <option key={depth} value={depth}>
+                                {'\u00a0\u00a0'.repeat(depth)}{nameOf(f)}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <button
+                    className="folder-toolbar-btn folder-up-btn"
+                    onClick={() => goToDepth(path.length - 2)}
+                    disabled={!canGoUp}
+                    title={t('folderWindow.up')}
+                    aria-label={t('folderWindow.up')}
+                />
+            </div>
 
-                <div className="folder-contents win95-panel-inset" onClick={clearSelection}>
-                    {currentFolder.children?.map((item: FolderItem) => (
-                        <DesktopIcon
-                            key={item.id}
-                            item={item}
-                            selected={selectedId === item.id}
-                            onSelect={setSelectedId}
-                            onOpen={handleItemOpen}
-                            onDragStart={() => {}}
-                            style={{}}
-                        />
-                    ))}
-                    {childCount === 0 && (
-                        <div className="folder-empty">{t('folderWindow.empty')}</div>
-                    )}
-                </div>
-
-                <div className="folder-status win95-status-strip">
-                    {t('folderWindow.objects', {count: childCount})}
-                </div>
+            <div className="folder-contents" onClick={() => setSelectedId(null)}>
+                {currentFolder.children?.map((item: FolderItem) => (
+                    <DesktopIcon
+                        key={item.id}
+                        item={item}
+                        selected={selectedId === item.id}
+                        onSelect={setSelectedId}
+                        onOpen={handleItemOpen}
+                        onDragStart={() => {}}
+                        style={{}}
+                    />
+                ))}
+                {childCount === 0 && (
+                    <div className="folder-empty">{t('folderWindow.empty')}</div>
+                )}
             </div>
         </PopupWindow>
     );

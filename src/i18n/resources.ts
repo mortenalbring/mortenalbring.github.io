@@ -32,7 +32,10 @@ export const resources = {
                 up: 'Up',
                 empty: 'This folder is empty',
                 objects_one: '{{count}} object',
-                objects_other: '{{count}} objects'
+                objects_other: '{{count}} objects',
+                selected_one: '{{count}} object(s) selected',
+                selected_other: '{{count}} object(s) selected',
+                address: 'Address'
             },
             computations: {
                 norwegianPlaceholderTitle: 'Norwegian version is coming soon',
@@ -73,7 +76,10 @@ export const resources = {
                 up: 'Opp',
                 empty: 'Denne mappen er tom',
                 objects_one: '{{count}} objekt',
-                objects_other: '{{count}} objekter'
+                objects_other: '{{count}} objekter',
+                selected_one: '{{count}} objekt(er) valgt',
+                selected_other: '{{count}} objekt(er) valgt',
+                address: 'Adresse'
             },
             computations: {
                 norwegianPlaceholderTitle: 'Norsk versjon kommer snart',

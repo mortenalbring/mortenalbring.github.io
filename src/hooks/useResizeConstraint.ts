@@ -72,6 +72,8 @@ export function useResizeConstraint(
         };
 
         window.addEventListener('resize', handleResize);
+        // Also fit on open, so default sizes never overflow small screens.
+        handleResize();
         return () => window.removeEventListener('resize', handleResize);
     }, [desktopRef, setPosition, setSize]);
 }

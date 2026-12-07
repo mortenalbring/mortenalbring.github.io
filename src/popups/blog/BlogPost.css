@@ -1,0 +1,36 @@
+/* A single blog post, rendered inside a "document" window (white page). */
+.blog-post {
+    max-width: 72ch;
+}
+
+.blog-post-header {
+    margin-bottom: 1em;
+    padding-bottom: 0.5em;
+    border-bottom: 1px solid var(--win95-shadow);
+}
+
+.blog-post-title {
+    margin: 0 0 0.15em 0;
+    font-size: 1.6em;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--win95-titlebar-active);
+}
+
+.blog-post-date {
+    font-size: 0.85em;
+    color: var(--win95-shadow);
+}
+
+.blog-post-body p {
+    margin: 0 0 0.9em 0;
+}
+
+.blog-post-body p:last-child {
+    margin-bottom: 0;
+}
+
+.blog-post-body img {
+    max-width: 100%;
+    height: auto;
+}
